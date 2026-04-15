@@ -7,7 +7,7 @@ Rails.application.routes.draw do
   resources :projects do
     resources :tasks, only: [:create, :destroy] do
       member do
-        # Bu satır, her bir görev için özel bir 'toggle' (durum değiştirme) adresi oluşturur
+        # Bu satır, her bir görev için özel bir 'toggle' adresi oluşturur
         patch :toggle
       end
     end
