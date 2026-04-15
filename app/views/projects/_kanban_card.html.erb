@@ -1,0 +1,17 @@
+<div class="kanban-card" onclick="window.location.href='<%= project_path(project) %>'">
+  <div class="kanban-card-header">
+    <h5><%= project.title %></h5>
+    <% if project.deadline %>
+      <small style="color: var(--danger);">
+        <i class="fas fa-calendar-alt"></i> <%= project.deadline.strftime("%d.%m") %>
+      </small>
+    <% end %>
+  </div>
+  <p><%= truncate(project.description, length: 50) %></p>
+  <div class="kanban-card-footer">
+    <div class="progress-bar-small">
+      <div class="progress-fill" style="width: <%= project.completion_percentage %>%"></div>
+    </div>
+    <small>%<%= project.completion_percentage %></small>
+  </div>
+</div>

@@ -1,0 +1,37 @@
+<style>
+  .container { padding-top: 15px !important; }
+</style>
+
+<div style="margin-bottom: 1rem; display: flex; justify-content: space-between; align-items: center;">
+  <%= link_to "<i class='fas fa-arrow-left'></i> Ana Sayfa".html_safe, root_path, style: "text-decoration: none; color: var(--primary); padding: 10px 15px; border: 1px solid var(--primary); border-radius: var(--border-radius); font-weight: bold;" %>
+  <%= link_to "<i class='fas fa-plus'></i> Yeni Proje".html_safe, new_project_path, role: "button", class: "secondary", style: "padding: 10px 15px;" %>
+</div>
+
+<div class="kanban-board-vertical">
+  <div class="kanban-column">
+    <h4 class="kanban-header"><i class="fas fa-folder-open"></i> Projeler</h4>
+    <div class="kanban-cards">
+      <% @projects.select { |p| p.deadline.nil? || p.completion_percentage == 0 }.each do |project| %>
+        <%= render partial: 'kanban_card', locals: { project: project } %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="kanban-column">
+    <h4 class="kanban-header"><i class="fas fa-play-circle"></i> Devam Eden Projeler</h4>
+    <div class="kanban-cards">
+      <% @projects.select { |p| p.deadline.present? && p.completion_percentage > 0 && p.completion_percentage < 100 }.each do |project| %>
+        <%= render partial: 'kanban_card', locals: { project: project } %>
+      <% end %>
+    </div>
+  </div>
+
+  <div class="kanban-column">
+    <h4 class="kanban-header"><i class="fas fa-check-circle"></i> Biten Projeler</h4>
+    <div class="kanban-cards">
+      <% @projects.select { |p| p.completion_percentage == 100 }.each do |project| %>
+        <%= render partial: 'kanban_card', locals: { project: project } %>
+      <% end %>
+    </div>
+  </div>
+</div>

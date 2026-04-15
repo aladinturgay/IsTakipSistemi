@@ -1,0 +1,16 @@
+<div style="max-width: 800px; margin: 2rem auto;">
+  <article style="background: linear-gradient(135deg, #ffecd2 0%, #fcb69f 100%); border: none;">
+    <header style="padding: 20px; text-align: center; background: rgba(255,255,255,0.9); border-radius: var(--border-radius) var(--border-radius) 0 0;">
+      <h3 style="margin: 0; color: var(--warning);"><i class="fas fa-edit"></i> Projeyi Düzenle</h3>
+      <p style="margin: 5px 0 0 0; color: var(--dark);">Proje bilgilerini buradan güncelleyebilirsin.</p>
+    </header>
+    
+    <div style="padding: 20px;">
+      <%= render "form", project: @project %>
+    </div>
+    
+    <footer style="text-align: center; padding: 15px; background: rgba(255,255,255,0.9); border-radius: 0 0 var(--border-radius) var(--border-radius); border-top: 1px solid #e9ecef;">
+      <%= link_to "<i class='fas fa-arrow-left'></i> İptal".html_safe, project_path(@project), class: "secondary", style: "text-decoration: none;" %>
+    </footer>
+  </article>
+</div>

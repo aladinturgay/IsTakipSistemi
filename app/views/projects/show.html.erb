@@ -1,0 +1,95 @@
+<p style="color: green; font-weight: bold;"><%= notice %></p>
+<p style="color: red; font-weight: bold;"><%= alert %></p>
+
+<div style="font-family: sans-serif; max-width: 1000px; margin: 0 auto;">
+  
+  <h1 style="border-bottom: 2px solid var(--primary); padding-bottom: 10px; color: var(--dark);">
+    <i class="fas fa-project-diagram"></i> <%= @project.title %>
+  </h1>
+
+  <div style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); color: #333; padding: 15px; border-radius: var(--border-radius); border: 1px solid #ddd; margin-bottom: 20px;">
+    <p><strong>Açıklama:</strong></p>
+    <p style="line-height: 1.6;"><%= @project.description %></p>
+    <small style="color: rgba(255,255,255,0.8);">
+      <i class="fas fa-calendar-plus"></i> Oluşturulma: <%= @project.created_at.strftime("%d.%m.%Y %H:%M") %>
+    </small>
+  </div>
+
+  <hr>
+
+  <section style="margin-top: 30px;">
+    <h2><i class="fas fa-tasks"></i> Proje Görevleri</h2>
+
+    <div style="background: #f8fafc; border: 1px solid #dbe4ee; border-radius: var(--border-radius); padding: 18px; margin: 20px 0;">
+      <h3 style="margin: 0 0 12px; font-size: 1.05rem; color: var(--dark);">
+        <i class="fas fa-plus-circle"></i> Ek Görev Ekle
+      </h3>
+
+      <%= form_with model: [@project, Task.new], local: true, style: "display: flex; gap: 12px; align-items: center; flex-wrap: wrap;" do |form| %>
+        <%= form.text_field :content,
+            placeholder: "Yeni görev açıklamasını yazın...",
+            required: true,
+            style: "flex: 1 1 320px; margin: 0; padding: 12px 14px; border: 1px solid #cbd5e1; border-radius: 10px; background: white;" %>
+        <%= form.submit "Görev Ekle",
+            style: "margin: 0; padding: 12px 18px; border: none; border-radius: 10px; background: var(--primary); color: white; font-weight: 600; cursor: pointer;" %>
+      <% end %>
+    </div>
+    
+    <ul style="list-style: none; padding: 0; max-height: 300px; overflow-y: auto;">
+      <style>
+        ul::-webkit-scrollbar {
+          width: 6px;
+        }
+        ul::-webkit-scrollbar-track {
+          background: #f1f1f1;
+          border-radius: 3px;
+        }
+        ul::-webkit-scrollbar-thumb {
+          background: var(--primary);
+          border-radius: 3px;
+        }
+      </style>
+      <% if @project.tasks.empty? %>
+        <li style="background: #fff; border: 1px dashed #cbd5e1; padding: 18px; margin-bottom: 10px; border-radius: var(--border-radius); color: #64748b; text-align: center;">
+          Bu projede henüz görev yok. Yukarıdaki formdan ilk görevi ekleyebilirsin.
+        </li>
+      <% end %>
+      <% @project.tasks.each do |task| %>
+        <% if task.persisted? %> 
+          <li style="background: white; border: 1px solid #ddd; padding: 15px; margin-bottom: 10px; border-radius: var(--border-radius); display: flex; justify-content: space-between; align-items: center; box-shadow: var(--shadow); transition: transform 0.2s;">
+            
+            <div style="display: flex; align-items: center; gap: 15px;">
+              <%= button_to toggle_project_task_path(@project, task), method: :patch, style: "background: none; border: none; cursor: pointer; font-size: 20px;" do %>
+                <% if task.completed %>
+                  <span style="color: var(--success);"><i class="fas fa-check-square"></i></span>
+                <% else %>
+                  <span style="color: #ccc;"><i class="far fa-square"></i></span>
+                <% end %>
+              <% end %>
+
+              <span style="<%= 'text-decoration: line-through; color: #888;' if task.completed %>">
+                <%= task.content %>
+              </span>
+            </div>
+            
+            <%= button_to project_task_path(@project, task), 
+                method: :delete, 
+                data: { confirm: "Bu görevi silmek istediğine emin misin?" }, 
+                style: "background: none; border: none; cursor: pointer; font-size: 16px; color: var(--danger);" do %>
+              <i class="fas fa-trash"></i>
+            <% end %>
+          </li>
+        <% end %>
+      <% end %>
+    </ul>
+  </section>
+
+  <hr style="margin-top: 40px;">
+
+  <div style="margin-top: 20px; display: flex; gap: 20px; align-items: center; justify-content: flex-start;">
+    <%= link_to "<i class='fas fa-arrow-left'></i> Ana Sayfa".html_safe, root_path, style: "text-decoration: none; color: var(--primary); padding: 12px 18px; border: 1px solid var(--primary); border-radius: var(--border-radius); font-weight: bold; font-size: 14px; display: inline-block; vertical-align: middle;" %>
+    <%= link_to "<i class='fas fa-edit'></i> Düzenle".html_safe, edit_project_path(@project), style: "text-decoration: none; color: var(--primary); padding: 12px 18px; border: 1px solid var(--primary); border-radius: var(--border-radius); font-size: 14px; display: inline-block; vertical-align: middle;" %>
+    <%= link_to "<i class='fas fa-trash-alt'></i> Projeyi Sil".html_safe, @project, method: :delete, data: { confirm: "Bu projeyi ve tüm görevlerini silmek istediğine emin misin?" }, style: "text-decoration: none; color: var(--primary); padding: 12px 18px; border: 1px solid var(--primary); border-radius: var(--border-radius); font-size: 14px; display: inline-block; vertical-align: middle;" %>
+  </div>
+
+</div>

@@ -1,0 +1,131 @@
+<div style="position: relative;">
+  <div style="position: absolute; top: 10px; right: 10px; display: flex; gap: 10px;">
+    <%= link_to "<i class='fas fa-project-diagram'></i> Projelerim".html_safe, projects_path, style: "text-decoration: none; color: var(--primary); padding: 8px 12px; border: 1px solid var(--primary); border-radius: var(--border-radius); font-size: 0.9rem;" %>
+    <%= link_to "<i class='fas fa-sign-out-alt'></i> Çıkış".html_safe, destroy_user_session_path, data: { turbo_method: :delete }, style: "text-decoration: none; color: var(--danger); padding: 8px 12px; border: 1px solid var(--danger); border-radius: var(--border-radius); font-size: 0.9rem;" %>
+  </div>
+
+<header style="margin-bottom: 0.5rem; text-align: center;">
+  <h1 style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); -webkit-background-clip: text; -webkit-text-fill-color: transparent; font-size: 2.5rem; margin-bottom: 0.5rem;">
+    <i class="fas fa-rocket"></i> Proje Paneli
+  </h1>
+  <p style="color: var(--secondary); font-size: 1rem;">Hoş geldin, <%= current_user.email %> | Bugün harika işler çıkaracaksın!</p>
+</header>
+
+<div class="grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; margin-bottom: 1rem;">
+  <article class="stats-card" style="animation: fadeInUp 0.6s ease-out; padding: 15px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div style="background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%); color: white; padding: 12px; border-radius: 50%; font-size: 1.2rem;">
+        <i class="fas fa-folder-open"></i>
+      </div>
+      <div>
+        <small style="color: rgba(255,255,255,0.8); font-size: 0.9rem;">Toplam Proje</small>
+        <h3 style="margin: 0; color: white; font-size: 1.5rem;"><%= @projects.count %></h3>
+      </div>
+    </div>
+  </article>
+
+  <article class="stats-card" style="background: linear-gradient(135deg, #fdcb6e 0%, #e17055 100%); animation: fadeInUp 0.6s ease-out 0.2s both; padding: 15px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div style="background: linear-gradient(135deg, #ffeaa7 0%, #fab1a0 100%); color: white; padding: 12px; border-radius: 50%; font-size: 1.2rem;">
+        <i class="fas fa-clock"></i>
+      </div>
+      <div>
+        <small style="color: rgba(255,255,255,0.8); font-size: 0.9rem;">Bekleyen Görev</small>
+        <h3 style="margin: 0; color: white; font-size: 1.5rem;"><%= @pending_tasks_count %></h3>
+      </div>
+    </div>
+  </article>
+
+  <article class="stats-card" style="background: linear-gradient(135deg, #00b894 0%, #00cec9 100%); animation: fadeInUp 0.6s ease-out 0.4s both; padding: 15px;">
+    <div style="display: flex; align-items: center; gap: 10px;">
+      <div style="background: linear-gradient(135deg, #55efc4 0%, #00b894 100%); color: white; padding: 12px; border-radius: 50%; font-size: 1.2rem;">
+        <i class="fas fa-trophy"></i>
+      </div>
+      <div>
+        <small style="color: rgba(255,255,255,0.8); font-size: 0.9rem;">Başarı Oranı</small>
+        <h3 style="margin: 0; color: white; font-size: 1.5rem;">%<%= @success_rate %></h3>
+      </div>
+    </div>
+  </article>
+</div>
+
+<div style="background: white; border-radius: var(--border-radius); padding: 15px; box-shadow: var(--shadow); margin-bottom: 1rem;">
+  <h3 style="text-align: center; margin-bottom: 0.5rem; font-size: 1.2rem;"><i class="fas fa-chart-bar"></i> Proje Durum Dağılımı</h3>
+  <canvas
+    id="projectChart"
+    width="400"
+    height="150"
+    data-new-projects="<%= @new_projects_count %>"
+    data-ongoing-projects="<%= @ongoing_projects_count %>"
+    data-completed-projects="<%= @completed_projects_count %>"></canvas>
+</div>
+
+<div style="text-align: center; margin-top: 1rem;">
+  <%= link_to "<i class='fas fa-columns'></i> Kanban Tahtasına Git".html_safe, projects_path, role: "button", class: "secondary", style: "padding: 12px 25px; font-size: 1rem; border-radius: 20px;" %>
+</div>
+</div>
+
+<script>
+  function renderProjectChart() {
+    const canvas = document.getElementById('projectChart');
+    if (!canvas || typeof Chart === 'undefined') return;
+
+    const existingChart = Chart.getChart(canvas);
+    if (existingChart) existingChart.destroy();
+
+    const ctx = canvas.getContext('2d');
+    const newProjects = Number(canvas.dataset.newProjects || 0);
+    const ongoingProjects = Number(canvas.dataset.ongoingProjects || 0);
+    const completedProjects = Number(canvas.dataset.completedProjects || 0);
+
+    new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: ['Yeni Projeler', 'Devam Eden', 'Tamamlanan'],
+        datasets: [{
+          label: 'Proje Sayısı',
+          data: [newProjects, ongoingProjects, completedProjects],
+          backgroundColor: [
+            'rgba(116, 185, 255, 0.8)',
+            'rgba(253, 203, 110, 0.8)',
+            'rgba(0, 184, 148, 0.8)'
+          ],
+          borderColor: [
+            'rgba(116, 185, 255, 1)',
+            'rgba(253, 203, 110, 1)',
+            'rgba(0, 184, 148, 1)'
+          ],
+          borderWidth: 1
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true
+          }
+        },
+        plugins: {
+          legend: {
+            display: false
+          }
+        }
+      }
+    });
+  }
+
+  document.addEventListener('turbo:load', renderProjectChart);
+</script>
+
+<style>
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translateY(30px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+</style>

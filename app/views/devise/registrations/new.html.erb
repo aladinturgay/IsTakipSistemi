@@ -1,0 +1,10 @@
+<article style="max-width: 400px; margin: auto;">
+  <h2>Hesap Oluştur</h2>
+  <%= form_for(resource, as: resource_name, url: registration_path(resource_name)) do |f| %>
+    <%= f.email_field :email, placeholder: "E-posta" %>
+    <%= f.password_field :password, placeholder: "Şifre (min 6 karakter)" %>
+    <%= f.password_field :password_confirmation, placeholder: "Şifre Tekrar" %>
+    <%= f.submit "Kayıt Ol" %>
+  <% end %>
+  <%= render "devise/shared/links" %>
+</article>

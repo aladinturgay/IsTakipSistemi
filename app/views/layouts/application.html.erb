@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "İş Takip Sistemi" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@1/css/pico.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <style>
+      :root {
+        --font-size: 16px; 
+        --block-spacing-vertical: 1rem; 
+        --primary: #007bff;
+        --secondary: #6c757d;
+        --success: #28a745;
+        --danger: #dc3545;
+        --warning: #ffc107;
+        --info: #17a2b8;
+        --light: #f8f9fa;
+        --dark: #343a40;
+        --border-radius: 8px;
+        --shadow: 0 2px 8px rgba(0,0,0,0.1);
+      }
+
+      body { 
+        background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+        font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        color: #333;
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      .container { 
+        max-width: 1200px !important; 
+        width: 95% !important;
+        margin: 0 auto;
+        background: white;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        margin-top: 10px;
+        margin-bottom: 10px;
+        padding: 15px;
+      }
+
+      article {
+        padding: 20px !important;
+        margin-bottom: 1rem !important;
+        border-radius: var(--border-radius);
+        box-shadow: var(--shadow);
+        background: white;
+        transition: transform 0.2s, box-shadow 0.2s;
+      }
+
+      article:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      }
+
+      nav.container {
+        max-width: 1200px !important;
+        padding: 1rem 2% !important;
+        background: rgba(255,255,255,0.95);
+        backdrop-filter: blur(10px);
+        margin-bottom: 1.5rem !important;
+        border-bottom: 1px solid #e9ecef;
+        border-radius: var(--border-radius) var(--border-radius) 0 0;
+        margin-top: 20px;
+      }
+
+      nav ul li strong {
+        color: var(--primary);
+        font-size: 1.5rem;
+      }
+
+      input, select, textarea, button, [role="button"] { 
+        padding: 10px 15px !important;
+        font-size: 14px !important;
+        border-radius: var(--border-radius) !important;
+        border: 1px solid #ced4da !important;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+
+      input:focus, select:focus, textarea:focus {
+        border-color: var(--primary) !important;
+        box-shadow: 0 0 0 0.2rem rgba(0,123,255,0.25) !important;
+      }
+
+      button, [role="button"] {
+        background: var(--primary) !important;
+        color: white !important;
+        border: none !important;
+        cursor: pointer;
+        transition: background 0.2s;
+      }
+
+      button:hover, [role="button"]:hover {
+        background: #0056b3 !important;
+      }
+
+      .action-buttons {
+        display: flex;
+        gap: 10px;
+        margin-top: 10px;
+      }
+      .action-buttons a, .action-buttons button {
+        flex: 1;
+        text-align: center;
+      }
+
+      h1 { font-size: 2rem; color: var(--dark); }
+      h2 { font-size: 1.5rem; color: var(--primary); }
+      h4 { font-size: 1.2rem; }
+
+      progress { height: 10px; border-radius: 5px; }
+      .grid { gap: 20px; }
+
+      .notice {
+        padding: 10px 15px;
+        background: var(--success);
+        color: white;
+        border-radius: var(--border-radius);
+        margin-bottom: 1rem;
+      }
+
+      .alert {
+        padding: 10px 15px;
+        background: var(--danger);
+        color: white;
+        border-radius: var(--border-radius);
+        margin-bottom: 1rem;
+      }
+
+      .stats-card {
+        text-align: center;
+        background: linear-gradient(135deg, #74b9ff 0%, #0984e3 100%);
+        color: white;
+        border-radius: var(--border-radius);
+      }
+
+      .stats-card h4 {
+        margin: 0;
+        font-size: 2rem;
+      }
+
+      .project-card {
+        display: flex;
+        flex-direction: column;
+        justify-content: space-between;
+        height: 100%;
+      }
+
+      .project-card header {
+        padding: 0;
+        margin-bottom: 10px;
+      }
+
+      .project-card h4 {
+        color: var(--primary);
+      }
+
+      .project-card p {
+        flex-grow: 1;
+        margin-bottom: 10px;
+      }
+
+      .project-card footer {
+        padding: 0;
+        margin-top: auto;
+      }
+
+      .progress-bar {
+        background: #e9ecef;
+        border-radius: 5px;
+        overflow: hidden;
+        height: 8px;
+        margin-bottom: 10px;
+      }
+
+      .progress-fill {
+        height: 100%;
+        background: var(--success);
+        transition: width 0.3s;
+      }
+
+      /* Horizontal Kanban Board Styles */
+      .kanban-board-vertical {
+        display: flex;
+        flex-direction: row;
+        gap: 20px;
+        height: calc(100vh - 250px);
+        overflow: hidden;
+      }
+
+      .kanban-column {
+        flex: 1;
+        background: rgba(255,255,255,0.9);
+        border-radius: var(--border-radius);
+        padding: 15px;
+        box-shadow: var(--shadow);
+        display: flex;
+        flex-direction: column;
+      }
+
+      .kanban-header {
+        margin: 0 0 15px 0;
+        padding-bottom: 10px;
+        border-bottom: 2px solid var(--primary);
+        color: var(--primary);
+        font-size: 1.1rem;
+        text-align: center;
+      }
+
+      .kanban-cards {
+        flex: 1;
+        overflow-y: auto;
+        padding-right: 5px;
+      }
+
+      .kanban-cards::-webkit-scrollbar {
+        width: 6px;
+      }
+
+      .kanban-cards::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 3px;
+      }
+
+      .kanban-cards::-webkit-scrollbar-thumb {
+        background: var(--primary);
+        border-radius: 3px;
+      }
+
+      .kanban-card {
+        background: white;
+        border-radius: 8px;
+        padding: 12px;
+        margin-bottom: 10px;
+        box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        cursor: pointer;
+        transition: transform 0.2s, box-shadow 0.2s;
+        border-left: 4px solid var(--primary);
+      }
+
+      .kanban-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+      }
+
+      .kanban-card-header {
+        margin-bottom: 8px;
+      }
+
+      .kanban-card-header h5 {
+        margin: 0 0 4px 0;
+        font-size: 14px;
+        color: var(--dark);
+      }
+
+      .kanban-card p {
+        margin: 0 0 8px 0;
+        font-size: 12px;
+        color: #666;
+        line-height: 1.3;
+      }
+
+      .kanban-card-footer {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .progress-bar-small {
+        flex: 1;
+        height: 6px;
+        background: #e9ecef;
+        border-radius: 3px;
+        overflow: hidden;
+      }
+
+      .progress-bar-small .progress-fill {
+        height: 100%;
+        background: var(--success);
+        transition: width 0.3s;
+      }
+
+      .kanban-column.drag-over {
+        background: rgba(0,123,255,0.1) !important;
+        border: 2px dashed var(--primary);
+      }
+    </style>
+    <%= javascript_importmap_tags %>
+  </head>
+
+  <body>
+    <main class="container">
+      <% if notice %>
+        <div class="notice">
+          <i class="fas fa-check-circle"></i> <%= notice %>
+        </div>
+      <% end %>
+      <% if alert %>
+        <div class="alert">
+          <i class="fas fa-exclamation-triangle"></i> <%= alert %>
+        </div>
+      <% end %>
+
+      <%= yield %>
+    </main>
+  </body>
+</html>

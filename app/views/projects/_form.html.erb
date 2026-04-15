@@ -1,0 +1,41 @@
+<%= form_with(model: project) do |form| %>
+  <% if project.errors.any? %>
+    <div class="alert" style="margin-bottom: 1rem;">
+      <i class="fas fa-exclamation-circle"></i>
+      <ul style="margin: 0; padding-left: 20px;">
+        <% project.errors.each do |error| %>
+          <li><%= error.full_message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div style="display: flex; flex-direction: column; gap: 15px;">
+    <div>
+      <%= form.label :title, style: "font-weight: bold; color: var(--dark);" do %>
+        <i class="fas fa-tag" style="margin-right: 5px;"></i> Proje Adı
+      <% end %>
+      <%= form.text_field :title, placeholder: "Örn: E-ticaret Sitesi", required: true, style: "width: 100%;" %>
+    </div>
+
+    <div>
+      <%= form.label :description, style: "font-weight: bold; color: var(--dark);" do %>
+        <i class="fas fa-align-left" style="margin-right: 5px;"></i> Açıklama
+      <% end %>
+      <%= form.text_area :description, placeholder: "Kısa bir özet yazın...", rows: 4, style: "width: 100%;" %>
+    </div>
+
+    <div>
+      <%= form.label :deadline, style: "font-weight: bold; color: var(--dark);" do %>
+        <i class="fas fa-calendar-alt" style="margin-right: 5px;"></i> Bitiş Tarihi (Deadline)
+      <% end %>
+      <%= form.datetime_field :deadline, style: "width: 100%;" %>
+    </div>
+
+    <div style="margin-top: 10px;">
+      <button type="submit" style="width: 100%; padding: 12px;">
+        <i class="fas fa-save"></i> Kaydet ve Başla
+      </button>
+    </div>
+  </div>
+<% end %>

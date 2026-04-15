@@ -1,0 +1,16 @@
+<div style="max-width: 600px; margin: 2rem auto;">
+  <article style="background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%); border: none;">
+    <header style="padding: 20px; text-align: center; background: rgba(255,255,255,0.9); border-radius: var(--border-radius) var(--border-radius) 0 0;">
+      <h3 style="margin: 0; color: var(--primary);"><i class="fas fa-plus-circle"></i> Yeni Proje Oluştur</h3>
+      <p style="margin: 5px 0 0 0; color: var(--dark);">Fikrini somut bir işe dönüştür.</p>
+    </header>
+    
+    <div style="padding: 20px;">
+      <%= render "form", project: @project %>
+    </div>
+    
+    <footer style="text-align: center; padding: 15px; background: rgba(255,255,255,0.9); border-radius: 0 0 var(--border-radius) var(--border-radius); border-top: 1px solid #e9ecef;">
+      <%= link_to "<i class='fas fa-arrow-left'></i> Vazgeç ve Geri Dön".html_safe, projects_path, class: "secondary", style: "text-decoration: none;" %>
+    </footer>
+  </article>
+</div>
